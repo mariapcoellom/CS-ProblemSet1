@@ -5,7 +5,8 @@ public class ElectricGolfCart  extends CampusVehicle {
 	private int batteryLevel;
  
 	public ElectricGolfCart(int batteryLevel, String id,
-            String location, boolean available, Color color) {
+            String location, boolean available, Color color)
+			throws CampusVehicleException {
 
         super(id, location, available, color);
         setBatteryLevel(batteryLevel);
@@ -17,17 +18,26 @@ public class ElectricGolfCart  extends CampusVehicle {
     }
 
     // Mutator
-    public void setBatteryLevel(int batteryLevel) {
+    public void setBatteryLevel(int batteryLevel) throws CampusVehicleException {
+    	
+    	if (batteryLevel < 0 || batteryLevel > 100 ) {
+    		throw new CampusVehicleException("Battery level must be between 0 and 100.");
+    	}
+    	
         this.batteryLevel = batteryLevel;
     }
 
     // Override checkout method
     @Override
-    public void checkOut() {
+    public void checkOut() throws CampusVehicleException {
 
-        if (isAvailable() && batteryLevel > 20) {
-            setAvailable(false);
+        if (!isAvailable()) {
+        	throw new CampusVehicleException("Golf cart is not available.");
         }
+        if (batteryLevel <= 20) {
+        	throw new CampusVehicleException("Insufficient Battery level.");
+        }
+        setAvailable(false);
     }
 
     // Override toString method

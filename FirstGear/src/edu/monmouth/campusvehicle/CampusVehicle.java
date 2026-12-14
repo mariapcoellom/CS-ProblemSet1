@@ -9,15 +9,20 @@ public class CampusVehicle {
 	private static final String DEFAULT_LOCATION = "UNKNOWN";
 	private static final boolean DEFAULT_AVAILABLE = true;
 	
-	public CampusVehicle(String id, String location, boolean available){
+	public CampusVehicle(String id, String location, boolean available)
+			throws CampusVehicleException {
+	
 		this(id, location, available, Color.UNKNOWN);
 		
 	}
-	public CampusVehicle() {
-		this(DEFAULT_ID, DEFAULT_LOCATION, DEFAULT_AVAILABLE, Color.UNKNOWN);
-		
+	public CampusVehicle() throws CampusVehicleException {
+	
+		this(DEFAULT_ID, DEFAULT_LOCATION, DEFAULT_AVAILABLE,Color.UNKNOWN);
 	}
-	public CampusVehicle(String id, String location, boolean available, Color color) {
+	
+	public CampusVehicle(String id, String location, boolean available, Color color) 
+			throws CampusVehicleException {
+				
 		setId(id);
 		setLocation(location);
 		setAvailable(available);
@@ -36,38 +41,52 @@ public class CampusVehicle {
 			this.color = Color.UNKNOWN;
 		}
 	}
-	public void setId(String id) {
-		if (id != null && // rejects null values
-				id.length() >= CampusVehicleConstants.MIN_ID_LENGTH && 
-				id.length() <= CampusVehicleConstants.MAX_ID_LENGTH &&
-			//id.length() >= 6 && // string with less than 4 characters
-			//id.length() <= 18 && // greater than 12 characters//
-			id.toUpperCase().startsWith("MU")) { // string not starting with two letter "MU"
-			
-			this.id = id.toLowerCase();
-		} else {
+	public void setId(String id) throws CampusVehicleException {
+		
+		if (DEFAULT_ID.equals(id)) {
 			this.id = DEFAULT_ID;
+			return;
 		}
+		if (id == null || id.isEmpty()) {
+			throw new CampusVehicleException("ID cannot be null or empty.");
+		}
+		
+		if (id.length() < CampusVehicleConstants.MIN_ID_LENGTH ||
+			id.length() > CampusVehicleConstants.MAX_ID_LENGTH) {
+			
+			throw new CampusVehicleException("Invalid ID length.");
+		}
+		if (!id.toUpperCase().startsWith("MU") ) {
+			throw new CampusVehicleException("ID must begin with MU.");
+		}
+		this.id = id.toLowerCase();
+		
 	}
 	public String getLocation() {
 		return location;
 	}
-	public void setLocation(String location) {
+	public void setLocation(String location) throws CampusVehicleException {
+
+		if (DEFAULT_LOCATION.equals(location)) {
+			this.location = DEFAULT_LOCATION;
+			return;
+		}
+		if (location == null) {
+			throw new CampusVehicleException("Location cannot be null.");
+		}
 		boolean validLocation = false;
 		
-		if (location != null) {
-			for(String valid : CampusVehicleConstants.VALID_LOCATIONS) {
-				if(valid.equalsIgnoreCase(location)) {
-					validLocation = true;
-					break;
-				}
-				}
+		for (String valid : CampusVehicleConstants.VALID_LOCATIONS) {
+			if (valid.equalsIgnoreCase(location)) {
+				validLocation = true;
+				break;
 			}
-		if (validLocation) {
-			this.location = location.toLowerCase();
-		} else {
-			this.location = CampusVehicleConstants.DEFAULT_LOCATION;
 		}
+		if (!validLocation) {
+			throw new CampusVehicleException("Invalid campus location.");
+		}
+		this.location = location;
+		
 		}
 	public boolean isAvailable() {
 		return available;
@@ -75,10 +94,11 @@ public class CampusVehicle {
 	public void setAvailable(boolean available) {
 		this.available = available;
 	}
-	public void checkOut() {
-		if (available == true) {
-			available = true;
+	public void checkOut() throws CampusVehicleException {
+		if (!isAvailable()) {
+			throw new CampusVehicleException("Vehicle is not available for checkout.");
 		}
+		setAvailable(false);
 	}
 	public void returnVehicle() {
 		available = true;
